@@ -121,16 +121,19 @@ export default function Header() {
                   </div>
                 ) : filteredProducts && filteredProducts.length > 0 ? (
                   <div className="flex flex-col">
-                    {filteredProducts.map((product: Product, index: number) => (
-                      <Link key={product.id || `search-result-${index}`} href={`/product/${product.id}`} onClick={() => setIsDropdownOpen(false)} className="flex items-center gap-4 px-4 py-3 hover:bg-gray-50 transition-colors border-b last:border-0 border-black/5">
-                        <div className="w-10 h-10 relative bg-[#F0EEED] rounded-lg overflow-hidden shrink-0">
-                          <Image src={product.image || 'https://via.placeholder.com/40'} alt={product.title || 'Product'} fill sizes="40px" className="object-cover mix-blend-multiply" />
-                        </div>
-                        <span className="text-sm font-medium text-black line-clamp-1">
-                          {product.title}
-                        </span>
-                      </Link>
-                    ))}
+                    {filteredProducts.map((product: Product, index: number) => {
+                      const productId = product.id || (product as Product & { _id?: number | string })._id;
+                      return (
+                        <Link key={productId || `search-result-${index}`} href={`/product/${productId}`} onClick={() => setIsDropdownOpen(false)} className="flex items-center gap-4 px-4 py-3 hover:bg-gray-50 transition-colors border-b last:border-0 border-black/5">
+                          <div className="w-10 h-10 relative bg-[#F0EEED] rounded-lg overflow-hidden shrink-0">
+                            <Image src={product.image || 'https://via.placeholder.com/40'} alt={product.title || 'Product'} fill sizes="40px" className="object-cover mix-blend-multiply" />
+                          </div>
+                          <span className="text-sm font-medium text-black line-clamp-1">
+                            {product.title}
+                          </span>
+                        </Link>
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="px-4 py-6 text-center text-black/60 text-sm">

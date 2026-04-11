@@ -168,9 +168,9 @@ export default function HomePage() {
           ))}
         </div>
         <div className="mt-10 flex justify-center">
-          <button className="px-12 py-3.5 rounded-full border border-black/10 font-medium text-black hover:bg-gray-50 transition-colors w-full md:w-[218px]">
+          <Link href="/category" className="flex items-center justify-center px-12 py-3.5 rounded-full border border-black/10 font-medium text-black hover:bg-gray-50 transition-colors w-full md:w-[218px]">
             View All
-          </button>
+          </Link>
         </div>
       </section>
 
@@ -188,9 +188,9 @@ export default function HomePage() {
           ))}
         </div>
         <div className="mt-10 flex justify-center">
-          <button className="px-12 py-3.5 rounded-full border border-black/10 font-medium text-black hover:bg-gray-50 transition-colors w-full md:w-[218px]">
+          <Link href="/category" className="flex items-center justify-center px-12 py-3.5 rounded-full border border-black/10 font-medium text-black hover:bg-gray-50 transition-colors w-full md:w-[218px]">
             View All
-          </button>
+          </Link>
         </div>
       </section>
 

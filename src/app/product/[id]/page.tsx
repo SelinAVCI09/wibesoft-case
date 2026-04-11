@@ -104,11 +104,15 @@ export default function ProductDetailPage() {
       <nav className="flex items-center flex-wrap text-black/60 text-sm mb-6 md:mb-10 gap-2">
         <Link href="/" className="hover:text-black">Home</Link>
         <span>&gt;</span>
-        <Link href="#" className="hover:text-black">Shop</Link>
+        <Link href="/category" className="hover:text-black">Shop</Link>
+        {product.category && (
+          <>
+            <span>&gt;</span>
+            <Link href="/category" className="hover:text-black capitalize">{product.category}</Link>
+          </>
+        )}
         <span>&gt;</span>
-        <Link href="#" className="hover:text-black">Men</Link>
-        <span>&gt;</span>
-        <span className="text-black font-medium">T-shirts</span>
+        <span className="text-black font-medium truncate max-w-[150px] md:max-w-[300px]">{product.title}</span>
       </nav>
 
       {/* 1. Üst Kısım: Görseller ve Satın Alma Paneli */}
