@@ -1,0 +1,63 @@
+openapi: 3.0.0
+info:
+  title: FakeStore API
+  version: 1.0.0
+servers:
+  - url: https://fakestoreapi.reactbd.com
+paths:
+  /products:
+    get:
+      summary: Get all products
+      operationId: getProducts
+      responses:
+        '200':
+          description: A list of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+  /products/{id}:
+    get:
+      summary: Get a single product
+      operationId: getProductById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: A single product
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        price:
+          type: number
+        description:
+          type: string
+        category:
+          type: string
+        image:
+          type: string
+        rating:
+          $ref: '#/components/schemas/Rating'
+    Rating:
+      type: object
+      properties:
+        rate:
+          type: number
+        count:
+          type: integer
