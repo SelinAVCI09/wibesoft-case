@@ -39,6 +39,7 @@ function CategoryPageContent() {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
+  const [priceRange, setPriceRange] = useState<[number, number]>([50, 200]); // Başlangıç fiyat aralığı
 
   const { data, isLoading, isError } = useGetProducts();
 
@@ -93,6 +94,12 @@ function CategoryPageContent() {
       });
     }
 
+    // 5. Fiyat Filtresi (Belirlenen aralıktaki ürünleri listele)
+    filtered = filtered.filter((p: ApiProduct) => {
+      const price = p.price || 0;
+      return price >= priceRange[0] && price <= priceRange[1];
+    });
+
     return filtered.slice(0, 9).map((p: ApiProduct) => {
       const id = p._id || p.id || 0;
       const ratingVal = typeof p.rating === 'number' ? p.rating : p.rating?.rate || 0;
@@ -109,7 +116,7 @@ function CategoryPageContent() {
         image: p.image || "https://images.unsplash.com/photo-1560343090-f0409e927eb1?q=80&w=400&auto=format&fit=crop"
       };
     });
-  }, [allProductsList, searchQuery, selectedCategory, selectedColor, selectedSize]);
+  }, [allProductsList, searchQuery, selectedCategory, selectedColor, selectedSize, priceRange]);
 
   if (isLoading) return <div className="py-32 text-center text-2xl font-bold">Loading Products...</div>;
   if (isError) return <div className="py-32 text-center text-xl text-red-500">Failed to load products!</div>;
@@ -156,14 +163,31 @@ function CategoryPageContent() {
               <div className="mb-6">
                 <h3 className="font-bold mb-4 flex justify-between items-center">Price <ChevronDown size={16}/></h3>
                 <div className="w-full px-2">
-                  <div className="relative w-full h-1.5 bg-[#F0F0F0] rounded-full">
-                    <div className="absolute left-[20%] right-[30%] h-full bg-black rounded-full"></div>
-                    <div className="absolute left-[20%] top-1/2 -translate-y-1/2 w-5 h-5 bg-black rounded-full border-4 border-white shadow-sm cursor-pointer"></div>
-                    <div className="absolute right-[30%] top-1/2 -translate-y-1/2 w-5 h-5 bg-black rounded-full border-4 border-white shadow-sm cursor-pointer"></div>
+                  {/* Tasarımı Bozulmayan Çalışan Çiftli Slider */}
+                  <div className="relative w-full h-1.5 bg-[#F0F0F0] rounded-full mt-4">
+                    <div className="absolute h-full bg-black rounded-full" style={{ left: `${(priceRange[0] / 500) * 100}%`, right: `${100 - (priceRange[1] / 500) * 100}%` }}></div>
+                    <input 
+                      type="range" 
+                      min="0" 
+                      max="500" 
+                      step="5"
+                      value={priceRange[0]} 
+                      onChange={(e) => setPriceRange([Math.min(Number(e.target.value), priceRange[1] - 5), priceRange[1]])} 
+                      className="absolute -top-[7px] w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-black [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow-sm [&::-webkit-slider-thumb]:cursor-pointer z-20"
+                    />
+                    <input 
+                      type="range" 
+                      min="0" 
+                      max="500" 
+                      step="5"
+                      value={priceRange[1]} 
+                      onChange={(e) => setPriceRange([priceRange[0], Math.max(Number(e.target.value), priceRange[0] + 5)])} 
+                      className="absolute -top-[7px] w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-black [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow-sm [&::-webkit-slider-thumb]:cursor-pointer z-20"
+                    />
                   </div>
-                  <div className="flex justify-around text-sm font-medium mt-3">
-                    <span>$50</span>
-                    <span>$200</span>
+                  <div className="flex justify-around text-sm font-medium mt-4">
+                    <span>${priceRange[0]}</span>
+                    <span>${priceRange[1]}</span>
                   </div>
                 </div>
               </div>
