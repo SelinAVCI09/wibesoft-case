@@ -44,15 +44,19 @@ export default function CartPage() {
               items.map((item, idx) => (
                 <div key={`${item.id}-${idx}`} className={`flex gap-4 md:gap-6 ${idx !== items.length - 1 ? 'border-b border-black/10 pb-4 md:pb-6' : ''}`}>
                   {/* Ürün Görseli */}
-                  <div className="relative w-24 h-24 md:w-32 md:h-32 bg-[#F0EEED] rounded-[16px] overflow-hidden shrink-0">
-                    <Image src={item.image || ''} alt={item.title || 'Product'} fill sizes="(max-width: 768px) 100vw, 25vw" className="object-cover mix-blend-multiply" />
-                  </div>
+                  <Link href={`/product/${item.id}`} className="shrink-0 block">
+                    <div className="relative w-24 h-24 md:w-32 md:h-32 bg-[#F0EEED] rounded-[16px] overflow-hidden hover:opacity-80 transition-opacity">
+                      <Image src={item.image || ''} alt={item.title || 'Product'} fill sizes="(max-width: 768px) 100vw, 25vw" className="object-cover mix-blend-multiply" />
+                    </div>
+                  </Link>
                   
                   {/* Ürün Detayları */}
                   <div className="flex flex-1 flex-col justify-between py-1">
                     <div className="flex justify-between items-start">
                       <div>
-                        <h3 className="font-bold text-base md:text-xl line-clamp-1 text-black">{item.title}</h3>
+                        <Link href={`/product/${item.id}`}>
+                          <h3 className="font-bold text-base md:text-xl line-clamp-1 text-black hover:underline cursor-pointer">{item.title}</h3>
+                        </Link>
                         <p className="text-sm md:text-base text-black/60 mt-1">Size: <span className="text-black/60 font-medium">{item.selectedSize || 'M'}</span></p>
                         <p className="text-sm md:text-base text-black/60">Color: <span className="text-black/60 font-medium capitalize">{item.selectedColor || 'Black'}</span></p>
                       </div>
