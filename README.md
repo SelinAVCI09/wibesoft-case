@@ -38,7 +38,7 @@ npm install
 ### 2. Ortam Değişkenlerini Ayarlayın
 Kök dizinde bulunan `.env.example` dosyasının adını `.env` olarak değiştirin veya içeriği şu şekilde olan yeni bir dosya oluşturun:
 ```env
-NEXT_PUBLIC_API_URL=[https://fakestoreapiserver.reactbd.org/api](https://fakestoreapiserver.reactbd.org/api)
+NEXT_PUBLIC_API_URL=https://fakestoreapiserver.reactbd.org/api
 ```
 
 ### 3. API Client ve Hook'larını Oluşturun (Önemli!)
