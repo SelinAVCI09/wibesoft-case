@@ -7,7 +7,7 @@ export default function Footer() {
       {/* Newsletter (Floating Box) */}
       <div className="max-w-7xl mx-auto px-4 relative z-10 -mb-20">
         <div className="bg-black rounded-[20px] p-8 md:p-10 flex flex-col md:flex-row justify-between items-center gap-6 shadow-xl">
-          <h2 className="text-white font-black text-3xl md:text-4xl max-w-sm leading-tight md:leading-[45px]">
+          <h2 className="text-white font-bold text-3xl md:text-[40px] md:w-[551px] md:h-[94px] max-w-sm md:max-w-none leading-tight md:leading-[45px]">
             STAY UPTO DATE ABOUT OUR LATEST OFFERS
           </h2>
           <div className="flex flex-col gap-3 w-full md:max-w-sm">
@@ -35,7 +35,7 @@ export default function Footer() {
             
             {/* Brand & Socials */}
             <div className="lg:col-span-2">
-              <Link href="/" className="text-3xl font-black tracking-tighter text-black block mb-4">
+              <Link href="/" className="text-3xl font-bold tracking-tighter text-black block mb-4">
                 SHOP.CO
               </Link>
               <p className="text-black/60 text-sm leading-relaxed mb-6 max-w-sm">

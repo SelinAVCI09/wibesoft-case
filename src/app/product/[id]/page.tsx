@@ -122,21 +122,21 @@ export default function ProductDetailPage() {
               <div 
                 key={idx}
                 onClick={() => setMainImage(img)}
-                className={`relative shrink-0 w-24 h-24 md:w-36 md:h-[150px] rounded-[20px] overflow-hidden bg-[#F0EEED] cursor-pointer border-2 transition-all duration-300 ${mainImage === img ? 'border-black' : 'border-transparent'}`}
+                className={`relative shrink-0 w-24 md:w-36 aspect-square rounded-[20px] overflow-hidden bg-[#F0EEED] cursor-pointer border-2 transition-all duration-300 ${mainImage === img ? 'border-black' : 'border-transparent'}`}
               >
                 <Image src={img || "https://images.unsplash.com/photo-1560343090-f0409e927eb1?q=80&w=400&auto=format&fit=crop"} alt="thumbnail" fill className="object-cover mix-blend-multiply" sizes="150px" />
               </div>
             ))}
           </div>
           {/* Ana Büyük Görsel */}
-          <div className="relative flex-1 h-[350px] md:h-[500px] lg:h-[600px] bg-[#F0EEED] rounded-[20px] overflow-hidden">
+          <div className="relative flex-1 aspect-square bg-[#F0EEED] rounded-[20px] overflow-hidden">
             <Image src={mainImage || "https://images.unsplash.com/photo-1560343090-f0409e927eb1?q=80&w=400&auto=format&fit=crop"} alt={product.title || "Product"} fill className="object-cover mix-blend-multiply" priority sizes="(max-width: 768px) 100vw, 50vw" />
           </div>
         </div>
 
         {/* SAĞ: ÜRÜN BİLGİLERİ */}
         <div className="lg:w-1/2 space-y-6">
-          <h1 className="text-3xl md:text-[40px] font-black tracking-tighter leading-tight uppercase text-black">
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tighter leading-tight uppercase text-black">
             {product.title || "Product"}
           </h1>
           
@@ -161,7 +161,7 @@ export default function ProductDetailPage() {
             )}
           </div>
 
-          <p className="text-black/60 pb-6 border-b border-black/10 leading-relaxed">
+          <p className="text-black/60 font-medium pb-6 border-b border-black/10 leading-relaxed">
             {product.description}
           </p>
 
@@ -200,11 +200,11 @@ export default function ProductDetailPage() {
           </div>
 
           {/* Miktar ve Sepet */}
-          <div className="flex gap-4 pt-6 border-t border-black/10">
-            <div className="flex items-center gap-6 bg-[#F0F0F0] px-6 py-3.5 rounded-full">
-              <button onClick={() => handleQuantity('dec')} className="hover:text-black/60"><Minus size={20} /></button>
-              <span className="font-bold w-4 text-center">{quantity}</span>
-              <button onClick={() => handleQuantity('inc')} className="hover:text-black/60"><Plus size={20} /></button>
+          <div className="flex items-center gap-4 pt-6 border-t border-black/10">
+            <div className="flex items-center justify-between md:justify-center gap-4 md:gap-6 bg-[#F0F0F0] px-6 h-14 rounded-full text-black shrink-0">
+              <button onClick={() => handleQuantity('dec')} className="hover:text-black/60 transition-colors"><Minus size={20} /></button>
+              <span className="font-medium w-5 md:w-6 text-center">{quantity}</span>
+              <button onClick={() => handleQuantity('inc')} className="hover:text-black/60 transition-colors"><Plus size={20} /></button>
             </div>
             <button 
               onClick={() => addToCart({
@@ -213,7 +213,7 @@ export default function ProductDetailPage() {
                 selectedColor,
                 selectedSize
               }, quantity)}
-              className="flex-1 bg-black text-white rounded-full font-medium hover:bg-black/80 transition-all text-sm md:text-base"
+              className="bg-black text-white rounded-full font-bold text-lg flex-1 h-14 hover:bg-black/80 transition-colors flex items-center justify-center"
             >
               Add to Cart
             </button>
@@ -265,10 +265,10 @@ export default function ProductDetailPage() {
                     {[...Array(5)].map((_, i) => <Star key={i} size={18} className={i < review.rating ? "fill-current" : "fill-gray-200 text-gray-200"} />)}
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-lg md:text-xl text-black">{review.name}</span>
-                    <CheckCircle2 size={20} className="text-white fill-green-500" />
+                    <span className="font-normal text-lg md:text-xl text-black">{review.name}</span>
+                    <CheckCircle2 size={20} className="text-white fill-[#01AB31]" />
                   </div>
-                  <p className="text-black/60 leading-relaxed">
+                  <p className="text-black/60 font-medium leading-relaxed">
                     &quot;{review.text}&quot;
                   </p>
                   <p className="text-black/60 text-sm font-medium mt-4">Posted on {review.date}</p>
@@ -284,35 +284,47 @@ export default function ProductDetailPage() {
 
       {/* 4. YOU MIGHT ALSO LIKE */}
       <section className="mt-16 md:mt-24 pb-10">
-        <h2 className="text-3xl md:text-[40px] font-black uppercase text-center mb-8 md:mb-12 text-black tracking-tighter">
+        <h2 className="text-3xl md:text-[40px] font-bold uppercase text-center mb-8 md:mb-12 text-black tracking-tighter">
           You Might Also Like
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
           {allProductsList.slice(0, 4).map((p: ApiProduct) => {
             const mappedId = p._id || p.id;
             const mappedRating = typeof p.rating === 'number' ? p.rating : p.rating?.rate || 0;
+            const originalPrice = p.oldPrice ? parseFloat(p.oldPrice.toString()) : (p.price || 0) * 1.25;
+            const discountPercent = p.oldPrice && p.price ? Math.round(((parseFloat(p.oldPrice.toString()) - (p.price || 0)) / parseFloat(p.oldPrice.toString())) * 100) : 20;
+            
             return (
             <Link href={`/product/${mappedId}`} key={mappedId} className="group flex flex-col transition-all duration-200">
-              <div className="relative aspect-square bg-[#F0EEED] rounded-[20px] overflow-hidden flex justify-center items-center mb-4 p-4 md:p-6">
+              <div className="relative aspect-[1/1.1] bg-[#F0EEED] rounded-[20px] overflow-hidden flex justify-center items-center mb-4 p-4 md:p-6">
                 <Image 
                   src={p.image || "https://images.unsplash.com/photo-1560343090-f0409e927eb1?q=80&w=400&auto=format&fit=crop"} 
                   alt={p.title || "Product"} 
-                  fill
-                  sizes="(max-width: 768px) 100vw, 25vw"
-                  className="object-cover mix-blend-multiply group-hover:scale-105 transition-transform duration-300" 
+                  width={400}
+                  height={400}
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+                  className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500" 
                 />
               </div>
-              <h3 className="font-bold text-black text-sm md:text-lg line-clamp-1 mb-1">{p.title || "Product"}</h3>
-              <div className="flex items-center gap-1 mb-2">
+              <h3 className="font-normal text-[16px] leading-[19px] capitalize text-black line-clamp-1 mb-1 md:mb-2">{p.title || "Product"}</h3>
+              <div className="flex items-center gap-1.5 mb-2">
                 <div className="flex text-[#FFC633]">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={14} className={i < Math.round(mappedRating) ? "fill-current" : "fill-gray-200 text-gray-200"} />
+                    <Star key={i} className={`w-3.5 h-3.5 md:w-4 md:h-4 ${i < Math.round(mappedRating) ? "fill-[#FFC633] text-[#FFC633]" : "fill-gray-200 text-gray-200"}`} />
                   ))}
                 </div>
-                <span className="text-xs md:text-sm text-black/60 font-medium ml-1">{mappedRating}/5</span>
+                <span className="text-xs md:text-sm text-black/50 font-normal">{mappedRating}/5</span>
               </div>
-              <div className="flex items-center gap-2 mt-auto">
-                <span className="text-lg md:text-xl font-bold text-black">${p.price?.toFixed(2)}</span>
+              <div className="flex items-center gap-3 mt-auto">
+                <span className="text-lg md:text-xl font-normal text-black">${p.price?.toFixed(2)}</span>
+                {originalPrice && (
+                  <>
+                    <span className="text-lg md:text-xl font-normal text-black/40 line-through">${originalPrice.toFixed(2)}</span>
+                    <span className="bg-red-100/80 text-red-500 rounded-full px-3 py-1 text-[10px] md:text-xs font-normal">
+                      -{discountPercent}%
+                    </span>
+                  </>
+                )}
               </div>
             </Link>
           )})}

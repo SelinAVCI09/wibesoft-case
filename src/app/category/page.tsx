@@ -247,32 +247,33 @@ function CategoryPageContent() {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-10">
               {mappedProducts.map((p) => (
                 <Link href={`/product/${p.id}`} key={p.id} className="group flex flex-col transition-all duration-200">
-                  <div className="relative aspect-square bg-[#F0EEED] rounded-[20px] overflow-hidden flex justify-center items-center mb-4 p-4 md:p-6">
+                  <div className="relative aspect-[1/1.1] bg-[#F0EEED] rounded-[20px] overflow-hidden flex justify-center items-center mb-4 p-4 md:p-6">
                     <Image 
                       src={p.image} 
                       alt={p.title} 
-                      fill
-                      sizes="(max-width: 768px) 50vw, 33vw"
-                      className="object-cover mix-blend-multiply group-hover:scale-105 transition-transform duration-300" 
+                      width={400}
+                      height={400}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 mix-blend-multiply" 
                     />
                   </div>
-                  <h3 className="font-bold text-black text-sm md:text-lg line-clamp-1 mb-1">{p.title}</h3>
+                  <h3 className="font-normal text-[16px] leading-[19px] capitalize text-black line-clamp-1 mb-1 md:mb-2">{p.title}</h3>
                   
-                  <div className="flex items-center gap-1 mb-2">
+                  <div className="flex items-center gap-1.5 mb-2">
                     <div className="flex text-[#FFC633]">
                       {[...Array(5)].map((_, i) => (
-                        <Star key={i} size={14} className={i < Math.round(p.rating) ? "fill-current" : "fill-gray-200 text-gray-200"} />
+                        <Star key={i} className={`w-3.5 h-3.5 md:w-4 md:h-4 ${i < Math.round(p.rating) ? "fill-[#FFC633] text-[#FFC633]" : "fill-gray-200 text-gray-200"}`} />
                       ))}
                     </div>
-                    <span className="text-xs md:text-sm text-black/60 font-medium ml-1">{p.rating}/5</span>
+                    <span className="text-xs md:text-sm text-black/50 font-normal">{p.rating}/5</span>
                   </div>
 
-                  <div className="flex items-center gap-2 mt-auto">
-                    <span className="text-lg md:text-xl font-bold text-black">${p.price.toFixed(2)}</span>
+                  <div className="flex items-center gap-3 mt-auto">
+                    <span className="text-lg md:text-xl font-normal text-black">${p.price.toFixed(2)}</span>
                     {p.originalPrice && (
                       <>
-                        <span className="text-sm md:text-base font-bold text-black/40 line-through">${p.originalPrice.toFixed(2)}</span>
-                        <span className="bg-red-100 text-red-500 rounded-full px-2 py-0.5 text-[10px] md:text-xs font-bold">
+                        <span className="text-lg md:text-xl font-normal text-black/40 line-through">${p.originalPrice.toFixed(2)}</span>
+                        <span className="bg-red-100/80 text-red-500 rounded-full px-3 py-1 text-[10px] md:text-xs font-normal">
                           -{p.discountPercent}%
                         </span>
                       </>

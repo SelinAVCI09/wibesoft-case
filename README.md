@@ -1,19 +1,22 @@
-# WibeStore - E-Commerce Assessment
+# Shop.co - E-Commerce Assessment (Wibesoft)
 
-Wibesoft Yazılım Frontend Developer değerlendirme görevi kapsamında hazırlanan E-Ticaret uygulaması.
+Bu proje, Wibesoft Yazılım Frontend Developer değerlendirme görevi kapsamında geliştirilmiş modern bir E-Ticaret web uygulamasıdır. Verilen Figma tasarımına sadık kalınarak oluşturulmuştur.
 
 ## Teknolojiler
 - **Next.js (App Router)** - React Framework
 - **TypeScript** - Tip güvenliği
 - **Tailwind CSS** - Stil ve UI Geliştirme
-- **TanStack Query (v5)** - API istekleri, önbellekleme
+- **TanStack Query (React Query v5)** - API istekleri, önbellekleme ve veri yönetimi
 - **Zustand** - Global State ve Sepet Yönetimi
 - **OpenAPI React Query Codegen** - FakeStoreAPI yaml'ından otomatik servis ve hook oluşturma
 - **Lucide React** - SVG İkonlar
 
-## Kurulum ve Çalıştırma
+## 🚀 Kurulum ve Başlatma (Adım Adım)
 
-Projeyi klonladıktan sonra bağımlılıkları yükleyin:
+Projeyi yerel ortamınızda çalıştırmak için aşağıdaki adımları sırasıyla uygulayınız:
+
+### 1. Bağımlılıkları Yükleyin
+Projeyi klonladıktan sonra terminalde proje dizinine giderek gerekli paketleri kurun:
 
 ```bash
 npm install

@@ -6,7 +6,7 @@ import { client } from '@/api/generated/requests/client.gen';
 
 // Wibesoft'un dokümanda özellikle belirttiği daha stabil API adresini kullanıyoruz
 client.setConfig({
-  baseUrl: 'https://fakestoreapiserver.reactbd.org/api',
+  baseUrl: process.env.NEXT_PUBLIC_API_URL || 'https://fakestoreapiserver.reactbd.org/api',
   throwOnError: true // Hata durumunda uygulamanın çökmesini engelleyip ekranda hata UI'ı gösterir
 });
 
