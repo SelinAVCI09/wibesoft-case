@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Trash2, Plus, Minus, ArrowRight, Tag } from 'lucide-react';
@@ -9,11 +9,27 @@ import { useCartStore } from '@/app/useCartStore';
 export default function CartPage() {
   const { items, removeFromCart, updateQuantity } = useCartStore();
 
+  const [promoCode, setPromoCode] = useState('');
+  const [isPromoApplied, setIsPromoApplied] = useState(false);
+  const [promoError, setPromoError] = useState('');
+
+  const handleApplyPromo = () => {
+    if (promoCode.trim().toLowerCase() === 'wibesoft') {
+      setIsPromoApplied(true);
+      setPromoError('');
+    } else {
+      setIsPromoApplied(false);
+      setPromoError('Invalid promo code');
+    }
+  };
+
   // --- DİNAMİK HESAPLAMALAR ---
   const subtotal = items.reduce((acc, item) => acc + ((item.price || 0) * item.quantity), 0);
-  const discount = subtotal * 0.20; // %20 İndirim
+  const baseDiscount = subtotal * 0.20; // %20 İndirim
+  const extraDiscount = isPromoApplied ? subtotal * 0.05 : 0; // %5 Ek İndirim
+  const totalDiscount = baseDiscount + extraDiscount;
   const deliveryFee = items.length > 0 ? 15 : 0; // Sepette ürün varsa 15$, yoksa 0$
-  const total = subtotal - discount + deliveryFee;
+  const total = subtotal - totalDiscount + deliveryFee;
 
   return (
     <div className="bg-white w-full text-black">
@@ -90,8 +106,14 @@ export default function CartPage() {
               </div>
               <div className="flex justify-between items-center text-black/60 text-base md:text-lg">
                 <span>Discount <span className="bg-red-100 text-red-500 text-xs px-2 py-0.5 rounded-full ml-1">-20%</span></span>
-                <span className="font-bold text-red-500">-${discount.toFixed(2)}</span>
+                <span className="font-bold text-red-500">-${baseDiscount.toFixed(2)}</span>
               </div>
+              {isPromoApplied && (
+                <div className="flex justify-between items-center text-black/60 text-base md:text-lg">
+                  <span>Promo <span className="bg-green-100 text-green-600 text-xs px-2 py-0.5 rounded-full ml-1">-5%</span></span>
+                  <span className="font-bold text-green-600">-${extraDiscount.toFixed(2)}</span>
+                </div>
+              )}
               <div className="flex justify-between items-center text-black/60 text-base md:text-lg">
                 <span>Delivery Fee</span>
                 <span className="font-bold text-black">${deliveryFee.toFixed(2)}</span>
@@ -103,12 +125,22 @@ export default function CartPage() {
               <span className="text-2xl md:text-[32px] font-bold text-black">${total.toFixed(2)}</span>
             </div>
 
-            <div className="flex gap-3 mb-6">
-              <div className="flex items-center gap-3 bg-[#F0F0F0] px-4 py-3 rounded-full flex-1">
-                <Tag className="w-5 h-5 text-black/40" />
-                <input type="text" placeholder="Add promo code" className="bg-transparent outline-none w-full text-black placeholder:text-black/40 text-sm md:text-base" />
+            <div className="mb-6">
+              <div className="flex gap-3">
+                <div className="flex items-center gap-3 bg-[#F0F0F0] px-4 py-3 rounded-full flex-1">
+                  <Tag className="w-5 h-5 text-black/40" />
+                  <input 
+                    type="text" 
+                    placeholder="Add promo code" 
+                    value={promoCode}
+                    onChange={(e) => setPromoCode(e.target.value)}
+                    className="bg-transparent outline-none w-full text-black placeholder:text-black/40 text-sm md:text-base" 
+                  />
+                </div>
+                <button onClick={handleApplyPromo} className="bg-black text-white px-6 py-3 rounded-full font-medium hover:bg-black/80 transition-colors">Apply</button>
               </div>
-              <button className="bg-black text-white px-6 py-3 rounded-full font-medium hover:bg-black/80 transition-colors">Apply</button>
+              {promoError && <p className="text-red-500 text-sm mt-2 ml-4">{promoError}</p>}
+              {isPromoApplied && <p className="text-green-600 text-sm mt-2 ml-4">Promo code applied successfully!</p>}
             </div>
 
             <button className="w-full bg-black text-white py-4 md:py-5 rounded-full font-medium flex items-center justify-center gap-3 hover:bg-black/80 transition-colors text-base md:text-lg shadow-lg shadow-black/10">Go to Checkout <ArrowRight size={20} /></button>
