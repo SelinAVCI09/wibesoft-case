@@ -136,8 +136,8 @@ export default function ProductDetailPage() {
 
         {/* SAĞ: ÜRÜN BİLGİLERİ */}
         <div className="lg:w-1/2 space-y-6">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tighter leading-tight uppercase text-black">
-            {product.title || "Product"}
+          <h1 className="text-3xl md:text-[40px] font-bold tracking-normal leading-none uppercase text-black">
+              {product.title || "Product"}
           </h1>
           
           <div className="flex items-center gap-2">
@@ -149,7 +149,7 @@ export default function ProductDetailPage() {
             <span className="text-black/60 text-sm font-medium">{product.rating?.rate}/5</span>
           </div>
 
-          <div className="flex items-center gap-4 text-3xl font-bold">
+          <div className="flex items-center gap-4 text-3xl font-bold text-black">
             <span>${product.price?.toFixed(2)}</span>
             {product.originalPrice && (
               <>
@@ -239,7 +239,7 @@ export default function ProductDetailPage() {
         {activeTab === "Rating & Reviews" && (
           <div className="py-8 md:py-10 space-y-8">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-              <h2 className="text-2xl font-bold flex items-center gap-2 text-black">
+                <h2 className="text-2xl font-black flex items-center gap-2 text-black">
                 All Reviews <span className="text-sm font-normal text-black/60">({product.reviews})</span>
               </h2>
               
@@ -283,8 +283,8 @@ export default function ProductDetailPage() {
       </div>
 
       {/* 4. YOU MIGHT ALSO LIKE */}
-      <section className="mt-16 md:mt-24 pb-10">
-        <h2 className="text-3xl md:text-[40px] font-bold uppercase text-center mb-8 md:mb-12 text-black tracking-tighter">
+      <section className="mt-10 md:mt-16 pb-10">
+          <h2 className="text-3xl md:text-[40px] font-black uppercase text-center mb-8 md:mb-12 text-black tracking-tighter">
           You Might Also Like
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">

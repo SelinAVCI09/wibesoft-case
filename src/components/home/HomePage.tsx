@@ -105,7 +105,7 @@ export default function HomePage() {
             <h1 className="text-5xl md:text-6xl lg:text-[64px] font-bold tracking-[-0.04em] leading-[1.1] text-black">
               FIND CLOTHES THAT MATCHES YOUR STYLE
             </h1>
-            <p className="text-black/60 max-w-md leading-relaxed">
+            <p className="text-black/60 font-normal text-[16px] leading-[22px] md:max-w-[545px]">
               Browse through our diverse range of meticulously crafted garments, designed to bring out your individuality and cater to your sense of style.
             </p>
             <button className="flex items-center justify-center bg-black text-white w-[210px] h-[52px] rounded-[62px] px-[54px] py-[16px] gap-[12px] font-medium hover:bg-black/80 transition-colors">
@@ -161,7 +161,7 @@ export default function HomePage() {
 
       {/* 2. NEW ARRIVALS */}
       <section className="py-12 md:py-20 max-w-7xl mx-auto px-4">
-        <h2 className="text-4xl md:text-[48px] font-bold tracking-[-0.04em] leading-none uppercase text-center mb-10 text-black mx-auto">NEW ARRIVALS</h2>
+        <h2 className="text-4xl md:text-[48px] font-black tracking-[-0.04em] leading-none uppercase text-center mb-10 text-black mx-auto">NEW ARRIVALS</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-8">
           {topProducts.map((product) => (
             <ProductCard key={`new-${product.id}`} product={product} />
@@ -181,7 +181,7 @@ export default function HomePage() {
 
       {/* TOP SELLING */}
       <section className="py-12 md:py-20 max-w-7xl mx-auto px-4">
-        <h2 className="text-4xl md:text-[48px] font-bold tracking-[-0.04em] leading-none uppercase text-center mb-10 text-black mx-auto">TOP SELLING</h2>
+        <h2 className="text-4xl md:text-[48px] font-black tracking-[-0.04em] leading-none uppercase text-center mb-10 text-black mx-auto">TOP SELLING</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-8">
           {sellingProducts.map((product) => (
             <ProductCard key={`top-${product.id}`} product={product} />
@@ -197,7 +197,7 @@ export default function HomePage() {
       {/* 3. BROWSE BY DRESS STYLE */}
       <section className="pb-12 md:pb-20 max-w-7xl mx-auto px-4">
         <div className="bg-[#F0F0F0] rounded-[40px] p-6 md:p-16">
-          <h2 className="text-3xl md:text-5xl font-bold uppercase text-center mb-10 text-black tracking-tighter">Browse By Category</h2>
+          <h2 className="text-3xl md:text-5xl font-black uppercase text-center mb-10 text-black tracking-tighter">BROWSE BY dress STYLE</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
             {/* Satır 1 */}
             <div className="relative rounded-[20px] bg-white h-[190px] md:h-[289px] overflow-hidden md:col-span-1 group">
@@ -225,7 +225,7 @@ export default function HomePage() {
       <section className="max-w-full mx-auto py-12 md:py-20 bg-white relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex justify-between items-center mb-8 md:mb-10">
-            <h2 className="text-4xl font-bold uppercase text-black tracking-tighter">OUR HAPPY CUSTOMERS</h2>
+            <h2 className="text-4xl font-black uppercase text-black tracking-tighter">OUR HAPPY CUSTOMERS</h2>
             <div className="flex items-center gap-2">
               <button className="w-10 h-10 rounded-full bg-gray-100/50 hover:bg-gray-100 flex items-center justify-center text-black transition-colors"><ArrowLeft className="w-6 h-6" /></button>
               <button className="w-10 h-10 rounded-full bg-gray-100/50 hover:bg-gray-100 flex items-center justify-center text-black transition-colors"><ArrowRight className="w-6 h-6" /></button>

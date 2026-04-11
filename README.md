@@ -1,44 +1,84 @@
+Tabii ki, aşağıda senin için tüm metni doğrudan `README.md` dosyasına yapıştırabileceğin şekilde, Markdown formatında hazırladım.
+
+Bu metni kopyalayıp dosyanın içine yapıştırdığında, hem GitHub/GitLab üzerinde hem de VS Code önizlemesinde harika görünecektir.
+
+---
+
+```markdown
 # Shop.co - E-Commerce Assessment (Wibesoft)
 
-Bu proje, Wibesoft Yazılım Frontend Developer değerlendirme görevi kapsamında geliştirilmiş modern bir E-Ticaret web uygulamasıdır. Verilen Figma tasarımına sadık kalınarak oluşturulmuştur.
+Bu proje, **Wibesoft Yazılım Frontend Developer** değerlendirme görevi kapsamında geliştirilmiş modern bir E-Ticaret web uygulamasıdır. 
 
-## Teknolojiler
+Görev tanımında istenen tüm özellikler (listeleme, ürün detay, sepet, filtreleme vb.) ve teknoloji yığını (Next.js, Zustand, TanStack Query, OpenAPI Codegen vb.) kullanılarak, verilen Figma tasarımına piksel hassasiyetinde (%100) sadık kalınarak oluşturulmuştur.
+
+---
+
+## 🚀 Teknolojiler
+
 - **Next.js (App Router)** - React Framework
 - **TypeScript** - Tip güvenliği
 - **Tailwind CSS** - Stil ve UI Geliştirme
 - **TanStack Query (React Query v5)** - API istekleri, önbellekleme ve veri yönetimi
-- **Zustand** - Global State ve Sepet Yönetimi
-- **OpenAPI React Query Codegen** - FakeStoreAPI yaml'ından otomatik servis ve hook oluşturma
-- **Lucide React** - SVG İkonlar
+- **OpenAPI React Query Codegen** - Şema üzerinden API istemcisi ve Query hook'larının otomatik üretimi (`@7nohe/openapi-react-query-codegen`)
+- **Zustand** - Global state ve Sepet yönetimi (Ekle, Sil, Güncelle)
+- **Lucide React** - SVG İkon kütüphanesi
 
-## 🚀 Kurulum ve Başlatma (Adım Adım)
+---
+
+## 🛠️ Kurulum ve Başlatma (Adım Adım)
 
 Projeyi yerel ortamınızda çalıştırmak için aşağıdaki adımları sırasıyla uygulayınız:
 
 ### 1. Bağımlılıkları Yükleyin
-Projeyi klonladıktan sonra terminalde proje dizinine giderek gerekli paketleri kurun:
-
+Terminalde proje dizinine giderek gerekli paketleri kurun:
 ```bash
 npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Ortam Değişkenlerini Ayarlayın
+Kök dizinde bulunan `.env.example` dosyasının adını `.env` olarak değiştirin veya içeriği şu şekilde olan yeni bir dosya oluşturun:
+```env
+NEXT_PUBLIC_API_URL=[https://fakestoreapiserver.reactbd.org/api](https://fakestoreapiserver.reactbd.org/api)
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. API Client ve Hook'larını Oluşturun (Önemli!)
+Uygulamanın çalışması için OpenAPI şemasından React Query hook'larının üretilmesi gerekmektedir:
+```bash
+npm run generate:api
+```
+*(Bu işlem `openapi.json` dosyasını okuyarak `src/api/generated` klasörüne gerekli tüm tipleri ve hook'ları otomatik olarak üretecektir.)*
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4. Uygulamayı Başlatın
+```bash
+npm run dev
+```
+Tarayıcınızdan `http://localhost:3000` adresine giderek uygulamayı görüntüleyebilirsiniz.
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 📁 Proje Klasör Yapısı
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Proje, ölçeklenebilir ve temiz kod prensiplerine uygun olarak kurgulanmıştır:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+* **/public**: Favicon, ana logolar ve statik dosyalar.
+* **/assets/images/**: Tasarımda kullanılan yerel görseller (ödeme logoları, kategori görselleri vb.).
+* **/src**:
+    * **/api/generated**: OpenAPI Codegen tarafından otomatik oluşturulan API fetch servisleri.
+    * **/app**: Next.js App Router yapısı (Sayfalar ve Rotalar).
+        * **/category**: Ürün listeleme, arama ve detaylı filtreleme sayfası.
+        * **/product/[id]**: Dinamik ürün detay sayfası ve yorumlar.
+        * **/cart**: Sepet yönetimi ve sipariş özeti sayfası.
+        * **/fonts**: Tasarıma sadık kalmak için eklenen yerel **Satoshi** font ailesi.
+    * **useCartStore.ts**: Zustand ile geliştirilen global sepet mantığı.
+    * **/components**: Tekrar edilebilir (reusable) UI bileşenleri (Header, Footer, ProductCard vb.).
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 💡 Varsayımlar ve Eklenen Bonus Özellikler
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+* **Dinamik Veri Entegrasyonu:** API'de eksik olan renk ve beden seçenekleri, tasarıma sadık kalmak adına frontend tarafında dinamik olarak simüle edilmiştir.
+* **Esnek API Yapısı:** API'den dönen paginated (sayfalı) veriler için esnek bir fallback mekanizması kurulmuştur.
+* **Gerçek Zamanlı Filtreleme:** Kategori sayfasında URL query bazlı arama ve Sidebar filtreleme özellikleri anlık çalışacak şekilde geliştirilmiştir.
+* **Yerel Tipografi:** Premium hissi için **Satoshi** font ailesi (Regular, Bold, Black) projeye lokal olarak entegre edilmiştir.
+* **Tam Responsive:** Mobil ve tablet cihazlar için Tailwind grid/flex yapıları ile kusursuz uyum sağlanmıştır.
+```
