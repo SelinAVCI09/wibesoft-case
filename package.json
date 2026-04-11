@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "codegen": "openapi-rq -i openapi.yaml -c @hey-api/client-axios"
+    "codegen": "openapi-rq -i openapi.yaml -c @hey-api/client-axios",
+    "generate:api": "openapi-rq -i ./openapi.json -o ./src/api/generated -c @hey-api/client-fetch"
   },
   "dependencies": {
     "@hey-api/client-axios": "^0.9.1",

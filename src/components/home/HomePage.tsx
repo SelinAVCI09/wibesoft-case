@@ -1,62 +1,31 @@
 'use client';
 
 import Link from 'next/link';
-import { Product } from '@/app/useCartStore';
 import { Star, CheckCircle2, ArrowLeft, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
+import { useGetProducts } from '@/api/generated/queries';
+import type { Product } from '@/api/generated/requests';
 
-// Ürün tipini indirim gösterecek şekilde geçici olarak genişletiyoruz
 type HomeProduct = Product & { originalPrice?: number; discountPercent?: number };
 
-const DUMMY_PRODUCTS: HomeProduct[] = [
-  {
-    id: 1,
-    title: "Classic Everyday Backpack",
-    price: 109.95,
-    description: "A perfect pack for everyday use and outdoor walks.",
-    category: "men's clothing",
-    image: "https://images.unsplash.com/photo-1491637639811-60e2756cc1c7?auto=format&fit=crop&w=400&q=80",
-    rating: { rate: 3.9, count: 120 }
-  },
-  {
-    id: 2,
-    title: "Mens Casual Slim Fit T-Shirt",
-    price: 120,
-    originalPrice: 150,
-    discountPercent: 20,
-    description: "Slim-fitting style, lightweight & soft fabric for everyday wear.",
-    category: "men's clothing",
-    image: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=400&q=80",
-    rating: { rate: 4.1, count: 259 }
-  },
-  {
-    id: 3,
-    title: "Mens Premium Cotton Jacket",
-    price: 55.99,
-    description: "Great outerwear jacket for Spring, Autumn, and Winter.",
-    category: "men's clothing",
-    image: "https://images.unsplash.com/photo-1559551409-dadc959f76b8?auto=format&fit=crop&w=400&q=80",
-    rating: { rate: 4.7, count: 500 }
-  },
-  {
-    id: 4,
-    title: "Mens Casual Slim Fit Top",
-    price: 15.99,
-    originalPrice: 19.99,
-    discountPercent: 20,
-    description: "Comfortable and casual slim fit top for men.",
-    category: "men's clothing",
-    image: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=400&q=80",
-    rating: { rate: 2.1, count: 430 }
-  }
-];
+type ApiProduct = {
+  id?: number;
+  _id?: number;
+  title?: string;
+  price?: number;
+  oldPrice?: string | number;
+  description?: string;
+  category?: string;
+  image?: string;
+  rating?: number | { rate?: number; count?: number };
+};
 
 // Ürün Kartı Bileşeni (Tekrar kullanılabilirlik için)
 const ProductCard = ({ product }: { product: HomeProduct }) => (
   <Link href={`/product/${product.id}`} className="group flex flex-col transition-all duration-200">
     <div className="relative aspect-square bg-[#F0EEED] rounded-[20px] overflow-hidden flex justify-center items-center mb-4 p-6">
       <Image 
-        src={product.image || ''} 
+        src={product.image || 'https://images.unsplash.com/photo-1560343090-f0409e927eb1?q=80&w=400&auto=format&fit=crop'} 
         alt={product.title || 'Product Image'} 
         width={400}
         height={400}
@@ -99,7 +68,33 @@ const ProductCard = ({ product }: { product: HomeProduct }) => (
 );
 
 export default function HomePage() {
-  const products = DUMMY_PRODUCTS;
+  const { data, isLoading, isError } = useGetProducts();
+
+  if (isLoading) {
+    return <div className="h-screen flex items-center justify-center font-bold text-2xl">Loading Products...</div>;
+  }
+  if (isError || !data) {
+    return <div className="h-screen flex items-center justify-center font-bold text-red-500">Failed to load products!</div>;
+  }
+
+  // API'den dönen veri direkt array olabilir veya { data: [...] } şeklinde bir obje olabilir
+  const productList: ApiProduct[] = Array.isArray(data) ? (data as unknown as ApiProduct[]) : (data as unknown as { data?: ApiProduct[] })?.data || [];
+
+  // Veriyi UI'ın beklediği HomeProduct formatına dönüştüren yardımcı fonksiyon
+  const mapProduct = (p: ApiProduct): HomeProduct => ({
+    id: p._id || p.id || 0,
+    title: p.title || '',
+    price: p.price || 0,
+    description: p.description || '',
+    category: p.category || '',
+    image: p.image || 'https://images.unsplash.com/photo-1560343090-f0409e927eb1?q=80&w=400&auto=format&fit=crop',
+    rating: typeof p.rating === 'number' ? { rate: p.rating, count: 120 } : { rate: p.rating?.rate || 0, count: p.rating?.count || 0 },
+    originalPrice: p.oldPrice ? parseFloat(p.oldPrice.toString()) : (p.price || 0) * 1.2,
+    discountPercent: p.oldPrice && p.price ? Math.round(((parseFloat(p.oldPrice.toString()) - p.price) / parseFloat(p.oldPrice.toString())) * 100) : 20
+  });
+
+  const topProducts: HomeProduct[] = productList.slice(0, 4).map(mapProduct);
+  const sellingProducts: HomeProduct[] = productList.slice(4, 8).map(mapProduct);
 
   return (
     <div className="bg-white">
@@ -168,8 +163,8 @@ export default function HomePage() {
       <section className="py-12 md:py-20 max-w-7xl mx-auto px-4">
         <h2 className="text-3xl md:text-5xl font-black uppercase text-center mb-10 text-black tracking-tighter">New Arrivals</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-8">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {topProducts.map((product) => (
+            <ProductCard key={`new-${product.id}`} product={product} />
           ))}
         </div>
         <div className="mt-10 flex justify-center">
@@ -182,9 +177,8 @@ export default function HomePage() {
       {/* TOP SELLING */}
       <section className="py-12 md:py-20 max-w-7xl mx-auto px-4">
         <h2 className="text-3xl md:text-5xl font-black uppercase text-center mb-10 text-black tracking-tighter">Top Selling</h2>
-        {/* Dummy listeyi ters çevirerek farklı gösterelim */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-8">
-          {[...products].reverse().map((product) => (
+          {sellingProducts.map((product) => (
             <ProductCard key={`top-${product.id}`} product={product} />
           ))}
         </div>
@@ -198,24 +192,24 @@ export default function HomePage() {
       {/* 3. BROWSE BY DRESS STYLE */}
       <section className="pb-12 md:pb-20 max-w-7xl mx-auto px-4">
         <div className="bg-[#F0F0F0] rounded-[40px] p-6 md:p-16">
-          <h2 className="text-3xl md:text-5xl font-black uppercase text-center mb-10 text-black tracking-tighter">Browse By Dress Style</h2>
+          <h2 className="text-3xl md:text-5xl font-black uppercase text-center mb-10 text-black tracking-tighter">Browse By Category</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
             {/* Satır 1 */}
             <div className="relative rounded-[20px] bg-white h-[190px] md:h-[289px] overflow-hidden md:col-span-1 group">
-              <h3 className="absolute top-6 left-6 text-2xl md:text-3xl font-bold text-black z-10">Casual</h3>
+              <h3 className="absolute top-6 left-6 text-2xl md:text-3xl font-bold text-black z-10 capitalize">Women</h3>
               <Image src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=800&auto=format&fit=crop" alt="Casual fashion style" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="absolute right-0 top-0 w-full h-full object-cover object-right group-hover:scale-105 transition-transform duration-500 z-0" />
             </div>
             <div className="relative rounded-[20px] bg-white h-[190px] md:h-[289px] overflow-hidden md:col-span-2 group">
-              <h3 className="absolute top-6 left-6 text-2xl md:text-3xl font-bold text-black z-10">Formal</h3>
+              <h3 className="absolute top-6 left-6 text-2xl md:text-3xl font-bold text-black z-10 capitalize">Men</h3>
               <Image src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=800&auto=format&fit=crop" alt="Formal fashion style" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="absolute right-0 top-0 w-full h-full object-cover object-right group-hover:scale-105 transition-transform duration-500 z-0" />
             </div>
             {/* Satır 2 */}
             <div className="relative rounded-[20px] bg-white h-[190px] md:h-[289px] overflow-hidden md:col-span-2 group">
-              <h3 className="absolute top-6 left-6 text-2xl md:text-3xl font-bold text-black z-10">Party</h3>
+              <h3 className="absolute top-6 left-6 text-2xl md:text-3xl font-bold text-black z-10 capitalize">Kids</h3>
               <Image src="https://images.unsplash.com/photo-1495385794356-15371f348c31?q=80&w=800&auto=format&fit=crop" alt="Party fashion style" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="absolute right-0 top-0 w-full h-full object-cover object-right group-hover:scale-105 transition-transform duration-500 z-0" />
             </div>
             <div className="relative rounded-[20px] bg-white h-[190px] md:h-[289px] overflow-hidden md:col-span-1 group">
-              <h3 className="absolute top-6 left-6 text-2xl md:text-3xl font-bold text-black z-10">Gym</h3>
+              <h3 className="absolute top-6 left-6 text-2xl md:text-3xl font-bold text-black z-10 capitalize">Accessories</h3>
               <Image src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=800&auto=format&fit=crop" alt="Gym and activewear fashion" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="absolute right-0 top-0 w-full h-full object-cover object-right group-hover:scale-105 transition-transform duration-500 z-0" />
             </div>
           </div>

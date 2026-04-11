@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import { SlidersHorizontal, ChevronRight, ChevronDown, Star, Check, ArrowLeft, ArrowRight } from 'lucide-react';
+import { useGetProducts } from '@/api/generated/queries';
 
-const CATEGORIES = ["T-shirts", "Shorts", "Shirts", "Hoodie", "Jeans"];
+const CATEGORIES = ["T-shirt", "Jacket", "Jeans", "Hoodie", "Dress", "Top"];
 const DRESS_STYLES = ["Casual", "Formal", "Party", "Gym"];
 const SIZES = ["XX-Small", "X-Small", "Small", "Medium", "Large", "X-Large", "XX-Large", "3X-Large", "4X-Large"];
 const COLORS = [
@@ -16,22 +18,101 @@ const COLORS = [
   { name: "White", hex: "#FFFFFF" }, { name: "Black", hex: "#000000" }
 ];
 
-// Örnek Ürün Datası
-const PRODUCTS = [
-  { id: 1, title: "Gradient Graphic T-shirt", price: 145, rating: 3.5, images: ["https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=400&q=80"] },
-  { id: 2, title: "Polo with Tipping Details", price: 180, rating: 4.5, images: ["https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=400&q=80"] },
-  { id: 3, title: "Black Striped T-shirt", price: 120, originalPrice: 150, discountPercent: 20, rating: 5.0, images: ["https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=400&q=80"] },
-  { id: 4, title: "Skinny Fit Jeans", price: 240, originalPrice: 260, discountPercent: 20, rating: 3.5, images: ["https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=400&q=80"] },
-  { id: 5, title: "Checkered Shirt", price: 180, rating: 4.5, images: ["https://images.unsplash.com/photo-1596755094514-f87e32f85f98?auto=format&fit=crop&w=400&q=80"] },
-  { id: 6, title: "Sleeve Striped T-shirt", price: 130, originalPrice: 160, discountPercent: 30, rating: 4.5, images: ["https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=400&q=80"] },
-  { id: 7, title: "Vertical Striped Shirt", price: 212, originalPrice: 232, discountPercent: 20, rating: 5.0, images: ["https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=400&q=80"] },
-  { id: 8, title: "Courage Graphic T-shirt", price: 145, rating: 4.0, images: ["https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=400&q=80"] },
-  { id: 9, title: "Loose Fit Bermuda Shorts", price: 80, rating: 3.0, images: ["https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=400&q=80"] },
-];
+type ApiProduct = {
+  id?: number;
+  _id?: number;
+  title?: string;
+  price?: number;
+  oldPrice?: string | number;
+  description?: string;
+  category?: string;
+  type?: string;
+  size?: string[];
+  image?: string;
+  rating?: number | { rate?: number; count?: number };
+};
 
-export default function CategoryPage() {
+function CategoryPageContent() {
+  const searchParams = useSearchParams();
+  const searchQuery = searchParams?.get('q') || '';
+
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
-  const [selectedSize, setSelectedSize] = useState("Large");
+  const [selectedSize, setSelectedSize] = useState("");
+
+  const { data, isLoading, isError } = useGetProducts();
+
+  const allProductsList: ApiProduct[] = React.useMemo(() => {
+    if (!data) return [];
+    return Array.isArray(data) ? (data as unknown as ApiProduct[]) : (data as unknown as { data?: ApiProduct[] })?.data || [];
+  }, [data]);
+
+  const mappedProducts = React.useMemo(() => {
+    let filtered = allProductsList;
+
+    // 1. Arama Çubuğu (Search) Filtresi
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      filtered = filtered.filter((p: ApiProduct) => 
+        p.title?.toLowerCase().includes(q) || 
+        p.description?.toLowerCase().includes(q)
+      );
+    }
+
+    // 2. Kategori Tıklama Filtresi
+    if (selectedCategory) {
+      const cat = selectedCategory.toLowerCase();
+      filtered = filtered.filter((p: ApiProduct) => 
+        p.category?.toLowerCase().includes(cat) || 
+        p.type?.toLowerCase().includes(cat) ||
+        p.title?.toLowerCase().includes(cat)
+      );
+    }
+
+    // 3. Renk Filtresi (API'de renk olmadığı için ID'ye göre simüle ediyoruz)
+    if (selectedColor) {
+      filtered = filtered.filter((p: ApiProduct) => {
+        const id = p._id || p.id || 0;
+        return id % 2 === selectedColor.length % 2 || id % 3 === selectedColor.length % 3;
+      });
+    }
+
+    // 4. Beden Filtresi (API'deki size parametresi ile)
+    if (selectedSize) {
+      const sizeLower = selectedSize.toLowerCase();
+      // API'deki kısaltmalar ile arayüzdeki beden isimlerini eşliyoruz
+      const sizeMap: Record<string, string> = {
+        "xx-small": "xxs", "x-small": "xs", "small": "s", "medium": "m",
+        "large": "l", "x-large": "xl", "xx-large": "xxl", "3x-large": "3xl", "4x-large": "4xl"
+      };
+      const mappedSize = sizeMap[sizeLower] || sizeLower;
+      
+      filtered = filtered.filter((p: ApiProduct) => {
+        if (!p.size || p.size.length === 0) return true; // Boyut bilgisi olmayanları hariç tutmamak için
+        return p.size.some(s => s.toLowerCase() === sizeLower || s.toLowerCase() === mappedSize);
+      });
+    }
+
+    return filtered.slice(0, 9).map((p: ApiProduct) => {
+      const id = p._id || p.id || 0;
+      const ratingVal = typeof p.rating === 'number' ? p.rating : p.rating?.rate || 0;
+      const originalPrice = p.oldPrice ? parseFloat(p.oldPrice.toString()) : (p.price || 0) * 1.25;
+      const discountPercent = p.oldPrice && p.price ? Math.round(((parseFloat(p.oldPrice.toString()) - p.price) / parseFloat(p.oldPrice.toString())) * 100) : 20;
+      
+      return {
+        id,
+        title: p.title || "Product",
+        price: p.price || 0,
+        originalPrice,
+        discountPercent,
+        rating: ratingVal,
+        image: p.image || "https://images.unsplash.com/photo-1560343090-f0409e927eb1?q=80&w=400&auto=format&fit=crop"
+      };
+    });
+  }, [allProductsList, searchQuery, selectedCategory, selectedColor, selectedSize]);
+
+  if (isLoading) return <div className="py-32 text-center text-2xl font-bold">Loading Products...</div>;
+  if (isError) return <div className="py-32 text-center text-xl text-red-500">Failed to load products!</div>;
 
   return (
     <div className="bg-white w-full text-black">
@@ -41,7 +122,7 @@ export default function CategoryPage() {
         <nav className="flex items-center text-black/60 text-sm mb-6 gap-2">
           <Link href="/" className="hover:text-black">Home</Link>
           <ChevronRight size={14} />
-          <span className="text-black font-medium">Casual</span>
+          <span className="text-black font-medium">{selectedCategory || (searchQuery ? `Search: ${searchQuery}` : "All Products")}</span>
         </nav>
 
         <div className="flex flex-col lg:flex-row gap-6">
@@ -57,8 +138,14 @@ export default function CategoryPage() {
 
               {/* Categories */}
               <ul className="space-y-4 mb-6">
+                <li 
+                  onClick={() => setSelectedCategory("")} 
+                  className={`flex justify-between items-center cursor-pointer transition-colors ${selectedCategory === "" ? "text-black font-bold" : "text-black/60 hover:text-black"}`}
+                >
+                  All Products <ChevronRight size={16} />
+                </li>
                 {CATEGORIES.map((cat, i) => (
-                  <li key={i} className="flex justify-between items-center text-black/60 hover:text-black cursor-pointer transition-colors">
+                  <li key={i} onClick={() => setSelectedCategory(cat)} className={`flex justify-between items-center cursor-pointer transition-colors ${selectedCategory === cat ? "text-black font-bold" : "text-black/60 hover:text-black"}`}>
                     {cat} <ChevronRight size={16} />
                   </li>
                 ))}
@@ -89,7 +176,8 @@ export default function CategoryPage() {
                   {COLORS.map((color) => (
                     <button
                       key={color.name}
-                      onClick={() => setSelectedColor(color.name)}
+                      // Aynı renge tekrar tıklanırsa filtreyi temizler
+                      onClick={() => setSelectedColor(selectedColor === color.name ? "" : color.name)}
                       className="w-10 h-10 rounded-full flex items-center justify-center transition-all border border-black/10"
                       style={{ backgroundColor: color.hex }}
                       aria-label={color.name}
@@ -108,7 +196,8 @@ export default function CategoryPage() {
                   {SIZES.map((size) => (
                     <button
                       key={size}
-                      onClick={() => setSelectedSize(size)}
+                      // Aynı bedene tekrar tıklanırsa filtreyi temizler
+                      onClick={() => setSelectedSize(selectedSize === size ? "" : size)}
                       className={`px-5 py-2.5 rounded-full text-sm font-medium transition-colors ${selectedSize === size ? 'bg-black text-white' : 'bg-[#F0F0F0] text-black/60 hover:bg-gray-200'}`}
                     >
                       {size}
@@ -130,7 +219,10 @@ export default function CategoryPage() {
                 </ul>
               </div>
 
-              <button className="w-full bg-black text-white py-4 rounded-full font-medium hover:bg-black/80 transition-colors">
+              <button 
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} 
+                className="w-full bg-black text-white py-4 rounded-full font-medium hover:bg-black/80 transition-colors"
+              >
                 Apply Filter
               </button>
             </div>
@@ -141,9 +233,9 @@ export default function CategoryPage() {
             
             {/* Başlık ve Sıralama */}
             <div className="flex justify-between items-end mb-6 md:mb-8">
-              <h1 className="text-3xl md:text-[40px] font-bold uppercase tracking-tighter">Casual</h1>
+              <h1 className="text-3xl md:text-[40px] font-bold uppercase tracking-tighter line-clamp-1">{selectedCategory || (searchQuery ? `Search results` : "All Products")}</h1>
               <div className="flex items-center gap-2 text-sm text-black/60 mb-1 md:mb-2">
-                <span className="hidden md:inline">Showing 1-10 of 100 Products</span>
+                <span className="hidden md:inline">Showing 1-{mappedProducts.length} of {mappedProducts.length} Products</span>
                 <span className="hidden md:inline ml-2">Sort by:</span>
                 <button className="font-medium text-black flex items-center gap-1 hover:text-black/70">
                   Most Popular <ChevronDown size={16}/>
@@ -153,11 +245,11 @@ export default function CategoryPage() {
 
             {/* Ürün Grid */}
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-10">
-              {PRODUCTS.map((p) => (
+              {mappedProducts.map((p) => (
                 <Link href={`/product/${p.id}`} key={p.id} className="group flex flex-col transition-all duration-200">
                   <div className="relative aspect-square bg-[#F0EEED] rounded-[20px] overflow-hidden flex justify-center items-center mb-4 p-4 md:p-6">
                     <Image 
-                      src={p.images[0]} 
+                      src={p.image} 
                       alt={p.title} 
                       fill
                       sizes="(max-width: 768px) 50vw, 33vw"
@@ -172,7 +264,7 @@ export default function CategoryPage() {
                         <Star key={i} size={14} className={i < Math.round(p.rating) ? "fill-current" : "fill-gray-200 text-gray-200"} />
                       ))}
                     </div>
-                    <span className="text-xs md:text-sm text-black/60 font-medium ml-1">{p.rating.toFixed(1)}/5</span>
+                    <span className="text-xs md:text-sm text-black/60 font-medium ml-1">{p.rating}/5</span>
                   </div>
 
                   <div className="flex items-center gap-2 mt-auto">
@@ -218,5 +310,13 @@ export default function CategoryPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function CategoryPage() {
+  return (
+    <Suspense fallback={<div className="py-32 text-center text-2xl font-bold">Loading Filters...</div>}>
+      <CategoryPageContent />
+    </Suspense>
   );
 }

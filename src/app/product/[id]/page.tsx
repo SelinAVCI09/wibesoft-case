@@ -1,83 +1,13 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Star, Check, Plus, Minus, Settings2, ChevronDown, CheckCircle2 } from 'lucide-react';
 import { useCartStore } from '@/app/useCartStore';
-
-// Ana sayfadaki ürünlerin detaylandırılmış versiyonu (Aynı fotoğraflar)
-const PRODUCTS = [
-  {
-    id: 1,
-    title: "Classic Everyday Backpack",
-    price: 109.95,
-    originalPrice: 130.00,
-    discountPercent: 15,
-    description: "A perfect pack for everyday use and outdoor walks. Designed to fit all your daily essentials comfortably.",
-    rating: 3.9,
-    reviews: 120,
-    images: [
-      "https://images.unsplash.com/photo-1491637639811-60e2756cc1c7?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?auto=format&fit=crop&w=1000&q=80"
-    ],
-    colors: [{ name: 'Black', hex: '#000000' }, { name: 'Gray', hex: '#808080' }],
-    sizes: ["One Size"]
-  },
-  {
-    id: 2,
-    title: "Mens Casual Slim Fit T-Shirt",
-    price: 120,
-    originalPrice: 150,
-    discountPercent: 20,
-    description: "Slim-fitting style, lightweight & soft fabric for everyday wear. A wardrobe essential for a clean and casual look.",
-    rating: 4.1,
-    reviews: 259,
-    images: [
-      "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=1000&q=80"
-    ],
-    colors: [{ name: 'Olive', hex: '#4F4631' }, { name: 'Forest', hex: '#314F4A' }, { name: 'Navy', hex: '#31344F' }],
-    sizes: ["Small", "Medium", "Large", "X-Large"]
-  },
-  {
-    id: 3,
-    title: "Mens Premium Cotton Jacket",
-    price: 55.99,
-    originalPrice: 80.00,
-    discountPercent: 30,
-    description: "Great outerwear jacket for Spring, Autumn, and Winter. Combines durability with a modern, stylish fit.",
-    rating: 4.7,
-    reviews: 500,
-    images: [
-      "https://images.unsplash.com/photo-1559551409-dadc959f76b8?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=1000&q=80"
-    ],
-    colors: [{ name: 'Brown', hex: '#8B4513' }, { name: 'Black', hex: '#000000' }],
-    sizes: ["Medium", "Large", "X-Large", "XXL"]
-  },
-  {
-    id: 4,
-    title: "Mens Casual Slim Fit Top",
-    price: 15.99,
-    originalPrice: 19.99,
-    discountPercent: 20,
-    description: "Comfortable and casual slim fit top for men. Perfect for layering or wearing on its own.",
-    rating: 2.1,
-    reviews: 430,
-    images: [
-      "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1574180566232-aaad1b5b8450?auto=format&fit=crop&w=1000&q=80"
-    ],
-    colors: [{ name: 'White', hex: '#FFFFFF' }, { name: 'Blue', hex: '#0000FF' }, { name: 'Black', hex: '#000000'}],
-    sizes: ["Small", "Medium", "Large"]
-  }
-];
+import { useGetProductById, useGetProducts } from '@/api/generated/queries';
 
 // Yorumlar Datası
 const REVIEWS = [
@@ -85,36 +15,87 @@ const REVIEWS = [
   { id: 2, name: "Alex M.", date: "August 15, 2023", text: "Exceeded my expectations! The colors are vibrant and the print quality is top-notch. Being a UI/UX designer myself, I'm quite picky about aesthetics, and this definitely gets a thumbs up from me.", rating: 5 },
   { id: 3, name: "Ethan R.", date: "August 16, 2023", text: "This is a must-have for anyone who appreciates good design. The minimalistic yet stylish pattern caught my eye, and the fit is perfect.", rating: 4 },
   { id: 4, name: "Olivia P.", date: "August 17, 2023", text: "As a UI/UX enthusiast, I value simplicity and functionality. This not only represents those principles but also feels great to wear.", rating: 5 },
+  { id: 5, name: "Liam K.", date: "August 18, 2023", text: "This t-shirt is a must-have for anyone who appreciates good design. The minimalistic yet stylish pattern caught my eye, and the fit is perfect.", rating: 4 },
+  { id: 6, name: "Ava H.", date: "August 19, 2023", text: "I absolutely love this t-shirt! The design is unique and the fabric feels so comfortable. As a fellow designer, I appreciate the attention to detail.", rating: 5 },
 ];
+
+type ApiProduct = {
+  id?: number;
+  _id?: number;
+  title?: string;
+  price?: number;
+  oldPrice?: string | number;
+  description?: string;
+  category?: string;
+  image?: string;
+  rating?: number | { rate?: number; count?: number };
+  size?: string[];
+  colors?: { name: string, hex: string }[];
+};
 
 export default function ProductDetailPage() {
   const params = useParams();
   const productId = Number(params?.id) || 1;
-  const product = PRODUCTS.find(p => p.id === productId) || PRODUCTS[0];
+  
+  const { data: rawProduct, isLoading, isError } = useGetProductById({ path: { id: productId } });
+  const { data: allProducts } = useGetProducts();
+
+  // API'den dönen tüm ürünler listesi (eski veya yeni API yapısına uygun güvenli kontrol)
+  const allProductsList: ApiProduct[] = React.useMemo(() => {
+    if (!allProducts) return [];
+    return Array.isArray(allProducts) ? (allProducts as unknown as ApiProduct[]) : (allProducts as unknown as { data?: ApiProduct[] })?.data || [];
+  }, [allProducts]);
+
+  // Apide olmayan eksik verileri tamamlamak için mapliyoruz.
+  // React Hook useEffect bağımlılık hatasını (exhaustive-deps) çözmek için useMemo kullanıyoruz.
+  const product = React.useMemo(() => {
+    let p: ApiProduct | undefined = (rawProduct as unknown as ApiProduct)?._id ? (rawProduct as unknown as ApiProduct) : (rawProduct as unknown as { data?: ApiProduct })?.data;
+    if (!p) {
+      p = allProductsList.find((item: ApiProduct) => item._id === productId || item.id === productId);
+    }
+    if (!p) return null;
+    return {
+      ...p,
+      id: p._id || p.id,
+      rating: typeof p.rating === 'number' ? { rate: p.rating, count: 120 } : { rate: p.rating?.rate || 0, count: p.rating?.count || 0 },
+      originalPrice: p.oldPrice ? parseFloat(p.oldPrice.toString()) : (p.price || 0) * 1.25,
+      discountPercent: p.oldPrice && p.price ? Math.round(((parseFloat(p.oldPrice.toString()) - p.price) / parseFloat(p.oldPrice.toString())) * 100) : 20,
+      images: [
+        p.image || "https://images.unsplash.com/photo-1560343090-f0409e927eb1?q=80&w=400&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1000&q=80",
+        "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?auto=format&fit=crop&w=1000&q=80"
+      ],
+      colors: [{ name: 'Black', hex: '#000000' }, { name: 'Gray', hex: '#808080' }],
+      sizes: p.size?.length ? p.size : ["Small", "Medium", "Large", "X-Large"],
+      reviews: 120
+    };
+  }, [rawProduct, allProductsList, productId]);
 
   // --- STATE YÖNETİMİ ---
-  const [mainImage, setMainImage] = useState(product.images[0]);
-  const [selectedColor, setSelectedColor] = useState(product.colors[0].name);
-  const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
+  const [mainImage, setMainImage] = useState("");
+  const [selectedColor, setSelectedColor] = useState("");
+  const [selectedSize, setSelectedSize] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState("Rating & Reviews");
-  const [prevProductId, setPrevProductId] = useState(product.id);
   
   const addToCart = useCartStore((state) => state.addToCart);
 
-  // Eğer başka bir ürüne geçilirse state'leri sıfırlayalım
-  if (product.id !== prevProductId) {
-    setPrevProductId(product.id);
-    setMainImage(product.images[0]);
-    setSelectedColor(product.colors[0].name);
-    setSelectedSize(product.sizes[0]);
-    setQuantity(1);
-  }
+  useEffect(() => {
+    if (product) {
+      setMainImage(product.images[0]);
+      setSelectedColor(product.colors[0].name);
+      setSelectedSize(product.sizes[0]);
+      setQuantity(1);
+    }
+  }, [product]);
 
   const handleQuantity = (type: 'inc' | 'dec') => {
     if (type === 'dec' && quantity > 1) setQuantity(prev => prev - 1);
     if (type === 'inc') setQuantity(prev => prev + 1);
   };
+
+  if (isLoading) return <div className="py-32 text-center text-2xl font-bold">Loading Product...</div>;
+  if (isError || !product) return <div className="py-32 text-center text-xl text-red-500">Product not found!</div>;
 
   return (
     <div className="bg-white w-full">
@@ -137,39 +118,39 @@ export default function ProductDetailPage() {
         <div className="flex flex-col-reverse md:flex-row gap-4 lg:w-1/2">
           {/* Thumbnail Listesi */}
           <div className="flex md:flex-col gap-4 overflow-x-auto [&::-webkit-scrollbar]:hidden">
-            {product.images.map((img, idx) => (
+            {product.images.map((img: string, idx: number) => (
               <div 
                 key={idx}
                 onClick={() => setMainImage(img)}
                 className={`relative shrink-0 w-24 h-24 md:w-36 md:h-[150px] rounded-[20px] overflow-hidden bg-[#F0EEED] cursor-pointer border-2 transition-all duration-300 ${mainImage === img ? 'border-black' : 'border-transparent'}`}
               >
-                <Image src={img} alt="thumbnail" fill className="object-cover mix-blend-multiply" sizes="150px" />
+                <Image src={img || "https://images.unsplash.com/photo-1560343090-f0409e927eb1?q=80&w=400&auto=format&fit=crop"} alt="thumbnail" fill className="object-cover mix-blend-multiply" sizes="150px" />
               </div>
             ))}
           </div>
           {/* Ana Büyük Görsel */}
           <div className="relative flex-1 h-[350px] md:h-[500px] lg:h-[600px] bg-[#F0EEED] rounded-[20px] overflow-hidden">
-            <Image src={mainImage} alt={product.title} fill className="object-cover mix-blend-multiply" priority sizes="(max-width: 768px) 100vw, 50vw" />
+            <Image src={mainImage || "https://images.unsplash.com/photo-1560343090-f0409e927eb1?q=80&w=400&auto=format&fit=crop"} alt={product.title || "Product"} fill className="object-cover mix-blend-multiply" priority sizes="(max-width: 768px) 100vw, 50vw" />
           </div>
         </div>
 
         {/* SAĞ: ÜRÜN BİLGİLERİ */}
         <div className="lg:w-1/2 space-y-6">
           <h1 className="text-3xl md:text-[40px] font-black tracking-tighter leading-tight uppercase text-black">
-            {product.title}
+            {product.title || "Product"}
           </h1>
           
           <div className="flex items-center gap-2">
             <div className="flex text-[#FFC633]">
               {[...Array(5)].map((_, i) => (
-                <Star key={i} size={20} className={i < Math.round(product.rating) ? "fill-current" : "fill-gray-200 text-gray-200"} />
+                <Star key={i} size={20} className={i < Math.round(product.rating?.rate || 0) ? "fill-current" : "fill-gray-200 text-gray-200"} />
               ))}
             </div>
-            <span className="text-black/60 text-sm font-medium">{product.rating}/5</span>
+            <span className="text-black/60 text-sm font-medium">{product.rating?.rate}/5</span>
           </div>
 
           <div className="flex items-center gap-4 text-3xl font-bold">
-            <span>${product.price.toFixed(2)}</span>
+            <span>${product.price?.toFixed(2)}</span>
             {product.originalPrice && (
               <>
                 <span className="text-black/30 line-through">${product.originalPrice.toFixed(2)}</span>
@@ -188,7 +169,7 @@ export default function ProductDetailPage() {
           <div className="space-y-4">
             <h3 className="text-black font-medium">Select Colors</h3>
             <div className="flex gap-4">
-              {product.colors.map((color) => (
+              {product.colors.map((color: { name: string, hex: string }) => (
                 <button
                   key={color.name}
                   onClick={() => setSelectedColor(color.name)}
@@ -206,7 +187,7 @@ export default function ProductDetailPage() {
           <div className="space-y-4 pt-4 border-t border-black/10">
             <h3 className="text-black font-medium">Choose Size</h3>
             <div className="flex flex-wrap gap-3">
-              {product.sizes.map((size) => (
+              {product.sizes.map((size: string) => (
                 <button
                   key={size}
                   onClick={() => setSelectedSize(size)}
@@ -307,39 +288,34 @@ export default function ProductDetailPage() {
           You Might Also Like
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-          {PRODUCTS.map((p) => (
-            <Link href={`/product/${p.id}`} key={p.id} className="group flex flex-col transition-all duration-200">
+          {allProductsList.slice(0, 4).map((p: ApiProduct) => {
+            const mappedId = p._id || p.id;
+            const mappedRating = typeof p.rating === 'number' ? p.rating : p.rating?.rate || 0;
+            return (
+            <Link href={`/product/${mappedId}`} key={mappedId} className="group flex flex-col transition-all duration-200">
               <div className="relative aspect-square bg-[#F0EEED] rounded-[20px] overflow-hidden flex justify-center items-center mb-4 p-4 md:p-6">
                 <Image 
-                  src={p.images[0]} 
-                  alt={p.title} 
+                  src={p.image || "https://images.unsplash.com/photo-1560343090-f0409e927eb1?q=80&w=400&auto=format&fit=crop"} 
+                  alt={p.title || "Product"} 
                   fill
                   sizes="(max-width: 768px) 100vw, 25vw"
                   className="object-cover mix-blend-multiply group-hover:scale-105 transition-transform duration-300" 
                 />
               </div>
-              <h3 className="font-bold text-black text-sm md:text-lg line-clamp-1 mb-1">{p.title}</h3>
+              <h3 className="font-bold text-black text-sm md:text-lg line-clamp-1 mb-1">{p.title || "Product"}</h3>
               <div className="flex items-center gap-1 mb-2">
                 <div className="flex text-[#FFC633]">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={14} className={i < Math.round(p.rating) ? "fill-current" : "fill-gray-200 text-gray-200"} />
+                    <Star key={i} size={14} className={i < Math.round(mappedRating) ? "fill-current" : "fill-gray-200 text-gray-200"} />
                   ))}
                 </div>
-                <span className="text-xs md:text-sm text-black/60 font-medium ml-1">{p.rating}/5</span>
+                <span className="text-xs md:text-sm text-black/60 font-medium ml-1">{mappedRating}/5</span>
               </div>
               <div className="flex items-center gap-2 mt-auto">
-                <span className="text-lg md:text-xl font-bold text-black">${p.price.toFixed(2)}</span>
-                {p.originalPrice && (
-                  <>
-                    <span className="text-sm md:text-base font-bold text-black/40 line-through">${p.originalPrice.toFixed(2)}</span>
-                    <span className="bg-red-100 text-red-500 rounded-full px-2 py-0.5 text-[10px] md:text-xs font-bold">
-                      -{p.discountPercent}%
-                    </span>
-                  </>
-                )}
+                <span className="text-lg md:text-xl font-bold text-black">${p.price?.toFixed(2)}</span>
               </div>
             </Link>
-          ))}
+          )})}
         </div>
       </section>
       </main>
