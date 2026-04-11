@@ -17,7 +17,7 @@ export default function Header() {
         <div className="bg-black text-white text-sm py-2.5 px-4 flex items-center justify-center relative">
           <p className="text-center text-xs sm:text-sm">
             Sign up and get 20% off to your first order.{' '}
-            <Link href="#" className="font-medium underline underline-offset-4 hover:text-gray-300 transition-colors">
+            <Link href="/category" className="font-medium underline underline-offset-4 hover:text-gray-300 transition-colors">
               Sign Up Now
             </Link>
           </p>
@@ -43,12 +43,12 @@ export default function Header() {
 
           {/* Middle: Desktop Nav */}
           <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-base text-black">
-            <Link href="#" className="flex items-center gap-1 hover:text-black/60 transition-colors">
+            <Link href="/category" className="flex items-center gap-1 hover:text-black/60 transition-colors">
               Shop <ChevronDown className="w-4 h-4" />
             </Link>
-            <Link href="#" className="hover:text-black/60 transition-colors">On Sale</Link>
-            <Link href="#" className="hover:text-black/60 transition-colors">New Arrivals</Link>
-            <Link href="#" className="hover:text-black/60 transition-colors">Brands</Link>
+            <Link href="/category" className="hover:text-black/60 transition-colors">On Sale</Link>
+            <Link href="/category" className="hover:text-black/60 transition-colors">New Arrivals</Link>
+            <Link href="/category" className="hover:text-black/60 transition-colors">Brands</Link>
           </nav>
 
           {/* Middle-Right: Search Bar */}
