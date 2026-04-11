@@ -108,9 +108,9 @@ export default function HomePage() {
             <p className="text-black/60 font-normal text-[16px] leading-[22px] md:max-w-[545px]">
               Browse through our diverse range of meticulously crafted garments, designed to bring out your individuality and cater to your sense of style.
             </p>
-            <button className="flex items-center justify-center bg-black text-white w-[210px] h-[52px] rounded-[62px] px-[54px] py-[16px] gap-[12px] font-medium hover:bg-black/80 transition-colors">
+            <Link href="/category" className="flex items-center justify-center bg-black text-white w-[210px] h-[52px] rounded-[62px] px-[54px] py-[16px] gap-[12px] font-medium hover:bg-black/80 transition-colors">
               Shop Now
-            </button>
+            </Link>
             
             {/* Stats */}
             <div className="flex flex-wrap md:flex-nowrap items-center gap-y-6 md:gap-[32px] pt-4 md:pt-8 md:w-[596px] md:h-[74px]">

@@ -90,14 +90,15 @@ Tarayıcınızdan `http://localhost:3000` adresine giderek uygulamayı görünt�
 
 ---
 
-##  Varsayımlar ve Eklenen Bonus Özellikler
+## 🎁 Ekstra Eklenen Özellikler
 
-* **Dinamik Veri Entegrasyonu:** API'de eksik olan renk ve beden seçenekleri, tasarıma sadık kalmak adına frontend tarafında dinamik olarak simüle edilmiştir.
-* **Esnek API Yapısı:** API'den dönen paginated (sayfalı) veriler için esnek bir fallback mekanizması kurulmuştur.
-* **Gerçek Zamanlı Filtreleme:** Kategori sayfasında URL query bazlı arama ve Sidebar filtreleme özellikleri anlık çalışacak şekilde geliştirilmiştir.
-* **Kullanıcı Deneyimi (UX) İyileştirmeleri:**
-  * Sepet sayfasındaki ürünlere tıklandığında doğrudan ilgili **ürün detay sayfasına (`/product/[id]`) yönlendirme** özelliği eklendi.
-  * Sayfa geçişlerinde ve veri yüklenirken kullanıcıyı bilgilendiren iskelet ekranlar (Skeleton loading) uygulandı.
-* **Yerel Tipografi:** Premium hissi için **Satoshi** font ailesi (Regular, Bold, Black) projeye lokal olarak entegre edilmiştir.
-* **Tam Responsive:** Mobil ve tablet cihazlar için Tailwind grid/flex yapıları ile kusursuz uyum sağlanmıştır.
+Proje gereksinimlerine ek olarak, kullanıcı deneyimini (UX) ve uygulamanın işlevselliğini üst düzeye çıkarmak amacıyla aşağıdaki özellikler projeye dahil edilmiştir:
+
+1. **API Entegreli Canlı Arama (Live Search):** Header'da bulunan arama çubuğuna yazılan metin, doğrudan API'den çekilen gerçek ürün verileri ile eşleştirilir. Arama sonuçları anlık (live) bir açılır menüde listelenir ve ürüne tıklandığında kullanıcıyı doğrudan o ürünün detay sayfasına yönlendirir.
+2. **Özel Promosyon Kodu Sistemi:** Sepet (Cart) sayfasında bulunan promosyon kodu alanına **"wibesoft"** yazılıp uygulandığında, sipariş özetine anında ekstra **%5 indirim** yansıtılır ve dinamik olarak toplama etki eder.
+3. **Gerçek Zamanlı Dinamik Filtreleme:** Kategori sayfasında yer alan ürünler için fiyat, kategori vb. filtreleme işlemleri statik değil, gerçeğe uygun şekilde dinamik ve eşzamanlı olarak çalışır.
+4. **Hızlı SPA Yönlendirmeleri:** Ana sayfadaki "Shop Now" butonları ve sepet sayfasındaki ürün görselleri/isimleri tıklanabilir hale getirilerek, ilgili sayfalara (Next.js `<Link>` komponenti ile) hızlı geçişler sağlandı.
+5. **Gelişmiş Durum Yönetimi (Zustand):** Ürünlerin adedini artırma/azaltma, sepetten çıkarma ve anlık tutar/indirim hesaplamaları global state üzerinden sayfa yenilenmeden pürüzsüzce gerçekleştirilir.
+6. **Dinamik Veri Simülasyonu & Hata Yönetimi:** API'den dönmeyen ancak tasarımda var olan (renk, beden, yıldız derecelendirmesi) veriler algoritmik olarak üretildi. Veri çekilirken "Yükleniyor..." ekranları ve olası durumlara karşı güvenli hata (fallback) mekanizmaları kurgulandı.
+7. **Kusursuz Responsive Tasarım:** Hem mobil, hem tablet hem de geniş ekranlar için Tailwind CSS'in grid/flex yapılarıyla %100 uyumluluk sağlandı. Yerel **Satoshi** fontu projeye entegre edilerek premium bir UI/UX görünümü yakalandı.
 ```
